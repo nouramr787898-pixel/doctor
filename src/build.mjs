@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { access, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -26,6 +27,15 @@ export async function build() {
   const site = siteUrl?.origin ?? '';
   const base = siteUrl?.pathname.replace(/\/+$/, '') ?? '';
   const asset = path => path.startsWith('/') && !path.startsWith('//') ? base + path : path;
+  const versionedAsset = async filename => {
+    const contents = await readFile(join('public', filename));
+    const version = createHash('sha256').update(contents).digest('hex').slice(0, 12);
+    return `${base}/${filename}?v=${version}`;
+  };
+  const [stylesheet, script] = await Promise.all([
+    versionedAsset('site.css'),
+    versionedAsset('site.js'),
+  ]);
   const paths = ['', 'services/', 'doctor/', 'gallery/', 'booking/', 'contact/', ...services.map(s => `services/${s[0]}/`)];
   const map = center.map || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(center.address[0])}`;
 
@@ -125,7 +135,7 @@ export async function build() {
 <title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}">
 <meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:type" content="website"><meta property="og:locale" content="${t('ar_EG','en_US')}">
 ${site ? `<link rel="canonical" href="${escape(site + url)}"><meta property="og:url" content="${escape(site + url)}"><link rel="alternate" hreflang="ar" href="${escape(site + base + '/' + path)}"><link rel="alternate" hreflang="en" href="${escape(site + base + '/en/' + path)}">${portrait ? `<meta property="og:image" content="${escape(new URL(asset(portrait), site).href)}">` : ''}` : ''}
-<link rel="icon" href="${base}/logo.png" type="image/png"><link rel="stylesheet" href="${base}/site.css"><script src="${base}/site.js" defer></script>
+<link rel="icon" href="${base}/logo.png" type="image/png"><link rel="stylesheet" href="${stylesheet}"><script src="${script}" defer></script>
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script></head>
 <body><a class="skip" href="#main">${t('انتقل إلى المحتوى','Skip to content')}</a><header class="header"><div class="wrap header-inner">${brand}<button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>${t('القائمة', 'Menu')}</button><nav id="navigation" aria-label="${t('التنقل الرئيسي','Main navigation')}">${nav.map(([href, label]) => `<a href="${root + href}"${href === path || (href === 'services/' && path.startsWith(href)) ? ` aria-current="${href === path ? 'page' : 'location'}"` : ''}>${label}</a>`).join('')}</nav><div class="header-actions"><a class="language" href="${other + path}" lang="${t('en','ar')}" data-language>${t('EN','العربية')}</a>${link(book, root + 'booking/')}</div></div></header>
 <main id="main">${body}</main><footer class="footer"><div class="wrap footer-inner">${brand}<div>${addressLink}${phoneLink}</div><nav aria-label="${t('روابط إضافية','Additional links')}"><a href="${root}services/">${nav[1][1]}</a><a href="${root}contact/">${nav[4][1]}</a></nav></div></footer>
