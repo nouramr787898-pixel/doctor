@@ -36,6 +36,7 @@ export async function build() {
     versionedAsset('site.css'),
     versionedAsset('site.js'),
   ]);
+  const shareImage = site ? new URL(asset('/doctor-share.jpg'), site).href : null;
   const paths = ['', 'services/', 'doctor/', 'gallery/', 'booking/', 'contact/', ...services.map(s => `services/${s[0]}/`)];
   const map = center.map || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(center.address[0])}`;
 
@@ -135,7 +136,8 @@ export async function build() {
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}">
 <meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:type" content="website"><meta property="og:locale" content="${t('ar_EG','en_US')}">
-${site ? `<link rel="canonical" href="${escape(site + url)}"><meta property="og:url" content="${escape(site + url)}"><link rel="alternate" hreflang="ar" href="${escape(site + base + '/' + path)}"><link rel="alternate" hreflang="en" href="${escape(site + base + '/en/' + path)}">${portrait ? `<meta property="og:image" content="${escape(new URL(asset(portrait), site).href)}">` : ''}` : ''}
+${site ? `<link rel="canonical" href="${escape(site + url)}"><meta property="og:url" content="${escape(site + url)}"><link rel="alternate" hreflang="ar" href="${escape(site + base + '/' + path)}"><link rel="alternate" hreflang="en" href="${escape(site + base + '/en/' + path)}">` : ''}
+${shareImage ? `<meta property="og:image" content="${escape(shareImage)}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${escape(center.doctor[lang])}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(shareImage)}">` : ''}
 <link rel="icon" href="${base}/logo.png" type="image/png"><link rel="stylesheet" href="${stylesheet}"><script src="${script}" defer></script>
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script></head>
 <body>${intro}<a class="skip" href="#main">${t('انتقل إلى المحتوى','Skip to content')}</a><header class="header"><div class="wrap header-inner">${brand}<button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>${t('القائمة', 'Menu')}</button><nav id="navigation" aria-label="${t('التنقل الرئيسي','Main navigation')}">${nav.map(([href, label]) => `<a href="${root + href}"${href === path || (href === 'services/' && path.startsWith(href)) ? ` aria-current="${href === path ? 'page' : 'location'}"` : ''}>${label}</a>`).join('')}</nav><div class="header-actions"><a class="language" href="${other + path}" lang="${t('en','ar')}" data-language>${t('EN','العربية')}</a>${link(book, root + 'booking/')}</div></div></header>
