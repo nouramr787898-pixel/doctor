@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nouramr787898-pixel.github.io/doctor/sitemap.xml
