@@ -217,3 +217,98 @@ figcaption { padding: .6rem .9rem; font-size: .86rem; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #1a655e 0%, var(--petrol) 62%, #092630 100%);
+  animation: intro-curtain 1.92s ease both;
+}
+
+.intro-content { display: grid; justify-items: center; gap: 1.15rem; padding: 2rem; text-align: center; }
+.intro-content p {
+  color: #fff;
+  font-size: clamp(1.4rem, 5vw, 2.25rem);
+  font-weight: 700;
+  animation: content-arrival .6s .23s both;
+}
+.intro-logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(124px, 20vw, 158px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow: 0 0 70px #a9e9d943, 0 0 0 1px #ffe3b5;
+  animation: logo-arrival .74s cubic-bezier(.2,.75,.26,1) both;
+}
+.intro-logo::before, .intro-logo::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border: 1px solid #f5ca88;
+  border-radius: inherit;
+  animation: intro-ring 1.38s .13s ease-out both;
+}
+.intro-logo::after { animation-delay: .34s; border-color: #a9e9d9; }
+.intro-logo img { position: relative; width: 100%; height: auto; }
+.intro-line {
+  width: 76px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: intro-line 1.2s .24s ease both;
+}
+
+.page-motion .hero-copy > *, .page-motion .hero-visual, .page-motion .page-head .wrap > * {
+  animation: content-arrival .72s var(--motion-delay, 0ms) cubic-bezier(.22,.66,.25,1) both;
+}
+.page-motion .hero-copy > :nth-child(2), .page-motion .page-head h1 { --motion-delay: 80ms; }
+.page-motion .hero-copy > :nth-child(3), .page-motion .page-head p { --motion-delay: 155ms; }
+.page-motion .hero-copy > :nth-child(4), .page-motion .hero-visual { --motion-delay: 220ms; }
+.page-motion .hero-caption { animation: content-arrival .55s .48s both; }
+.section-arrival { animation: content-arrival .64s cubic-bezier(.22,.66,.25,1) backwards; }
+.service-card.section-arrival:nth-child(3n + 2) { animation-delay: 65ms; }
+.service-card.section-arrival:nth-child(3n) { animation-delay: 130ms; }
+.page-motion #navigation.open, .page-motion details[open] > p, .page-motion .feedback:not([hidden]) {
+  animation: content-arrival .28s ease-out both;
+}
+.button .arrow, .card-more .arrow { transition: translate .2s ease; }
+.button:hover .arrow, .service-card:hover .arrow { translate: 4px; }
+[dir=rtl] .button:hover .arrow, [dir=rtl] .service-card:hover .arrow { translate: -4px; }
+.portrait img { transition: transform .42s cubic-bezier(.22,.66,.25,1); }
+a.portrait:hover img { transform: scale(1.035); }
+
+@keyframes intro-curtain {
+  0%, 72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes logo-arrival {
+  from { transform: translateY(16px) scale(.74); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes intro-ring {
+  from { transform: scale(.94); opacity: .75; }
+  to { transform: scale(1.55); opacity: 0; }
+}
+@keyframes intro-line {
+  from { transform: scaleX(.15); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+@keyframes content-arrival {
+  from { transform: translateY(16px); opacity: .2; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+  .site-intro { display: none; }
+  .button:hover, .button:hover .arrow, a.service-card:hover, .service-card:hover .arrow, a.portrait:hover img {
+    transform: none;
+    translate: none;
+  }
+}

@@ -38,3 +38,64 @@ for (const form of document.querySelectorAll('[data-local-form]')) {
   });
   button.disabled = false;
 }
+
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+
+function startPageMotion() {
+  if (motionPreference.matches) return;
+
+  document.body.classList.add('page-motion');
+  if (!('IntersectionObserver' in window)) return;
+
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('section-arrival');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: 0.1 });
+
+  const sections = document.querySelectorAll(
+    '.strip .contact-grid, .section-heading, .service-card, .split > *, .section .article > *, .form-card, .aside, .stock, .gallery .portrait, .visit .wrap'
+  );
+  for (const section of sections) observer.observe(section);
+
+  motionPreference.addEventListener('change', event => {
+    if (event.matches) observer.disconnect();
+  });
+}
+
+const intro = document.querySelector('.site-intro');
+const introKey = 'ahmed-hamza-logo-intro';
+let showIntro = Boolean(intro) && !motionPreference.matches && !location.hash;
+if (showIntro) {
+  try {
+    showIntro = !sessionStorage.getItem(introKey);
+    if (showIntro) sessionStorage.setItem(introKey, 'shown');
+  } catch {
+    // The intro still works when session storage is unavailable.
+  }
+}
+
+if (showIntro) {
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
+  const finishIntro = () => {
+    clearTimeout(fallback);
+    intro.hidden = true;
+    listeners.abort();
+    startPageMotion();
+  };
+  const fallback = setTimeout(finishIntro, 2300);
+  intro.addEventListener('animationend', event => {
+    if (event.target === intro) finishIntro();
+  }, options);
+  addEventListener('pointerdown', finishIntro, { ...options, once: true });
+  addEventListener('keydown', finishIntro, { ...options, once: true });
+  motionPreference.addEventListener('change', event => {
+    if (event.matches) finishIntro();
+  }, options);
+  intro.hidden = false;
+} else {
+  startPageMotion();
+}
